@@ -1,0 +1,257 @@
+---
+title: "Análise da Energia Sustentável no Mundo"
+author: "Rafael Gonçalves Gaspar"
+date: "2026-11-29"
+output: html_document
+---
+---
+title: "Análise da Energia Sustentável no Mundo"
+author: ""
+date: "2026-11-29"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    number_sections: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.width = 9,
+  fig.height = 5
+)
+
+library(tidyverse)
+library(knitr)
+
+source("R/dado_analise.R")
+source("R/panorama_global.R")
+source("R/analise_regional.R")
+```
+
+# Introdução
+
+A transição para fontes de energia sustentáveis constitui um dos principais desafios contemporâneos relacionados ao desenvolvimento econômico e à preservação ambiental. A ampliação da participação de fontes renováveis na matriz energética é importante para reduzir a dependência de combustíveis fósseis e contribuir para a diminuição das emissões de gases de efeito estufa.
+
+Entretanto, a evolução da energia renovável não ocorre de maneira uniforme entre as diferentes localidades do mundo. Diferenças econômicas, geográficas, tecnológicas e estruturais podem influenciar tanto a capacidade de geração quanto o consumo de energia proveniente de fontes renováveis.
+
+Nesse contexto, a análise de dados permite investigar a evolução dos indicadores energéticos ao longo do tempo e identificar diferenças entre regiões. A utilização de ferramentas estatísticas e de visualização também possibilita comunicar os resultados de maneira mais acessível e fundamentada.
+
+Este trabalho utiliza dados sobre energia sustentável para investigar a evolução de indicadores relacionados à geração, à capacidade instalada e ao consumo de energia renovável, considerando o período de 1990 a 2010.
+
+## Objetivos
+
+O objetivo geral é analisar a evolução de indicadores de energia renovável em diferentes localidades do mundo, identificando tendências temporais e diferenças regionais.
+
+Como objetivos específicos, busca-se:
+
+- Investigar a evolução da participação de fontes renováveis na geração de eletricidade;
+- Analisar a evolução da capacidade instalada de energia renovável;
+- Examinar a participação de fontes renováveis no consumo total de energia;
+- Comparar o comportamento desses indicadores entre cinco regiões geográficas;
+- Identificar limitações relacionadas à disponibilidade e à consistência dos dados.
+
+# Materiais e Métodos
+
+## Fonte dos dados
+
+A análise utiliza a base de dados *Sustainable Energy for All*, disponibilizada no projeto TidyTuesday em 26 de maio de 2026. O conjunto de dados reúne informações sobre indicadores de energia sustentável para diferentes localidades e anos.
+
+A base utilizada contém 4.788 observações, correspondentes a 228 localidades acompanhadas ao longo de 21 anos, entre 1990 e 2010.
+
+Os dados foram organizados por meio de scripts desenvolvidos na linguagem R, com utilização principalmente dos pacotes `tidyverse`, para manipulação e transformação dos dados, e `ggplot2`, para construção das visualizações.
+
+## Preparação dos dados
+
+Inicialmente, os dados foram importados e organizados para selecionar as variáveis relevantes à investigação. Também foi realizado um agrupamento das localidades em cinco regiões geográficas: África, Américas, Ásia, Europa e Oceania.
+
+A base utilizada nas análises global e regional contém as seguintes variáveis:
+
+- Nome e código da localidade;
+- Ano de referência;
+- Região geográfica;
+- Participação de fontes renováveis na geração de eletricidade;
+- Capacidade instalada de energia renovável, em gigawatts;
+- Participação de fontes renováveis no consumo total de energia.
+
+As análises consideram os valores disponíveis em cada indicador, sem substituir automaticamente valores ausentes ou registros iguais a zero.
+
+## Indicadores analisados
+
+Foram selecionados três indicadores principais:
+
+1. **Participação renovável na geração de eletricidade:** representa o percentual da geração total de eletricidade proveniente de fontes renováveis.
+2. **Capacidade instalada de energia renovável:** representa a capacidade de geração instalada, expressa em gigawatts.
+3. **Participação renovável no consumo total de energia:** representa o percentual de energia renovável no consumo total de energia.
+
+## Procedimentos estatísticos
+
+Para investigar a evolução temporal dos indicadores, foram calculadas médias anuais considerando as localidades com valores disponíveis em cada período.
+
+Na análise regional, os mesmos procedimentos foram aplicados separadamente para África, Américas, Ásia, Europa e Oceania.
+
+As médias calculadas são médias aritméticas simples entre as localidades, sem ponderação pela população, pelo consumo energético ou pela capacidade de geração de cada uma. Portanto, os resultados representam o comportamento médio das localidades observadas, e não necessariamente o total ou a média ponderada de cada região.
+
+## Limitações dos dados
+
+Durante a exploração da base, foram identificadas possíveis inconsistências nos registros referentes ao ano de 2010, incluindo aumento expressivo da quantidade de localidades com valores iguais a zero em determinados indicadores e redução da disponibilidade de observações.
+
+Por esse motivo, os valores de 2010 foram preservados nas análises, mas devem ser interpretados com cautela. Essa limitação será considerada na discussão dos resultados.
+
+# Resultados e Discussão
+
+
+## Panorama global
+
+A análise global permite observar a evolução dos indicadores de energia renovável ao longo do período de 1990 a 2010. Foram consideradas as médias aritméticas simples das localidades com informações disponíveis em cada ano.
+
+### Participação de fontes renováveis na geração de eletricidade
+
+```{r grafico-participacao}
+grafico_participacao
+```
+
+### Capacidade instalada de energia renovável
+
+```{r grafico-capacidade}
+grafico_capacidade
+```
+
+### Participação de fontes renováveis no consumo total de energia
+
+```{r grafico-consumo}
+grafico_consumo
+```
+
+### Evolução dos indicadores selecionados
+
+A tabela apresenta os valores médios dos três indicadores em anos selecionados, permitindo comparar o início e o final do período analisado.
+
+```{r tabela-global}
+panorama_global %>%
+  filter(yr %in% c(1990, 2000, 2009, 2010)) %>%
+  mutate(
+    participacao_renovavel_media = round(participacao_renovavel_media, 2),
+    capacidade_renovavel_media = round(capacidade_renovavel_media, 3),
+    consumo_renovavel_medio = round(consumo_renovavel_medio, 2)
+  ) %>%
+  knitr::kable(
+    col.names = c(
+      "Ano",
+      "Participação renovável (%)",
+      "Localidades com dados",
+      "Capacidade instalada (GW)",
+      "Localidades com dados",
+      "Consumo renovável (%)",
+      "Localidades com dados",
+      "Total de localidades"
+    ),
+    caption = "Médias globais dos indicadores de energia renovável"
+  )
+```
+### Discussão dos resultados globais
+
+A análise dos indicadores globais revela comportamentos distintos ao longo do período de 1990 a 2009. A participação média de fontes renováveis na geração de eletricidade apresentou uma pequena redução, passando de 30,1% em 1990 para 29,1% em 2009. Já a capacidade instalada média aumentou de 2,54 GW para 5,46 GW, indicando expansão da infraestrutura de geração renovável nas localidades analisadas.
+
+Em contrapartida, a participação média de fontes renováveis no consumo total de energia diminuiu de 37,3% em 1990 para 31,3% em 2009. Esse comportamento demonstra que o crescimento da capacidade instalada não foi acompanhado necessariamente por um aumento proporcional da participação renovável no consumo energético.
+
+O ano de 2010 merece atenção especial. A participação renovável média na geração de eletricidade caiu para 21,9%, enquanto a capacidade instalada média aumentou para 5,88 GW. A participação renovável no consumo total também apresentou redução, chegando a 29,1%.
+
+Entretanto, essa variação deve ser interpretada com cautela. A quantidade de observações disponíveis para o indicador de consumo renovável caiu de 194 localidades em 2009 para 133 em 2010. Além disso, foram identificadas localidades com registros de geração total de eletricidade iguais a zero em 2010, embora apresentassem valores positivos no ano anterior.
+
+Portanto, as alterações observadas em 2010 não devem ser interpretadas automaticamente como uma mudança efetiva no cenário energético mundial, pois podem estar parcialmente relacionadas a problemas de disponibilidade e consistência dos dados.
+
+
+## Análise regional
+
+A análise regional permite identificar diferenças na evolução dos indicadores de energia renovável entre as cinco regiões geográficas consideradas. Assim como na análise global, foram utilizadas médias aritméticas simples das localidades com dados disponíveis em cada ano.
+
+### Participação de fontes renováveis na geração de eletricidade
+
+```{r grafico-participacao-regional}
+grafico_participacao_regional
+```
+
+### Capacidade instalada de energia renovável
+
+```{r grafico-capacidade-regional}
+grafico_capacidade_regional
+```
+
+### Participação de fontes renováveis no consumo total de energia
+
+```{r grafico-consumo-regional}
+grafico_consumo_regional
+```
+
+### Comparação regional em anos selecionados
+
+A tabela apresenta as médias dos indicadores em quatro anos de referência: 1990, 2000, 2009 e 2010.
+
+```{r tabela-regional}
+tabela_regional %>%
+  filter(yr %in% c(1990, 2000, 2009, 2010)) %>%
+  select(
+    regiao,
+    yr,
+    participacao_renovavel_media,
+    capacidade_renovavel_media,
+    consumo_renovavel_medio,
+    localidades
+  ) %>%
+  knitr::kable(
+    col.names = c(
+      "Região",
+      "Ano",
+      "Participação renovável (%)",
+      "Capacidade instalada (GW)",
+      "Consumo renovável (%)",
+      "Localidades"
+    ),
+    digits = 2,
+    caption = "Comparação regional dos indicadores de energia renovável"
+  )
+```
+### Discussão dos resultados regionais
+
+Os resultados evidenciam diferenças importantes entre as regiões analisadas. A Europa apresentou crescimento da participação renovável na geração de eletricidade, passando de uma média de 20,6% em 1990 para 27,6% em 2009. No mesmo período, também houve aumento da capacidade instalada média e da participação renovável no consumo total de energia.
+
+A Ásia apresentou crescimento expressivo da capacidade instalada média, que passou de 2,27 GW em 1990 para 7,91 GW em 2009. Entretanto, esse crescimento não foi acompanhado por aumentos equivalentes nos outros dois indicadores, sugerindo que a expansão da capacidade instalada não implica necessariamente crescimento proporcional da participação renovável na geração e no consumo.
+
+A África apresentou médias elevadas de participação renovável na geração de eletricidade e no consumo total de energia, embora tenha registrado valores relativamente baixos de capacidade instalada média. Esse resultado deve ser interpretado considerando as diferenças entre os indicadores e as características das localidades que compõem a região.
+
+Nas Américas, observou-se redução das médias de participação renovável na geração de eletricidade e no consumo total de energia entre 1990 e 2009, apesar do crescimento da capacidade instalada média.
+
+A Oceania apresentou uma redução expressiva na participação renovável no consumo total de energia ao longo do período. Essa região também apresentou maior instabilidade em alguns indicadores, o que recomenda cautela na interpretação das médias.
+
+Por fim, os resultados de 2010 apresentam alterações relevantes em algumas regiões, especialmente na África, nas Américas e na Oceania. Essas variações devem ser interpretadas considerando os problemas de disponibilidade e consistência dos registros identificados na preparação dos dados.
+
+# Considerações finais
+
+A análise dos indicadores de energia renovável entre 1990 e 2010 permitiu identificar diferenças importantes na evolução da geração, da capacidade instalada e do consumo de energia proveniente de fontes renováveis.
+
+No panorama global, observou-se crescimento da capacidade instalada média de energia renovável entre 1990 e 2009, acompanhado por pequenas reduções nas médias de participação renovável na geração de eletricidade e no consumo total de energia. Esses resultados demonstram que a expansão da infraestrutura de geração não implica necessariamente aumento proporcional da participação das fontes renováveis na matriz energética.
+
+A análise regional revelou trajetórias distintas. A Europa apresentou crescimento nos três indicadores entre 1990 e 2009, enquanto a Ásia se destacou pela expansão da capacidade instalada média. A África apresentou médias elevadas de participação renovável na geração de eletricidade e no consumo total, apesar dos valores relativamente baixos de capacidade instalada média. As Américas apresentaram redução em dois indicadores, enquanto a Oceania registrou uma queda expressiva na participação renovável no consumo de energia.
+
+Também foram identificadas limitações importantes nos registros de 2010, especialmente relacionadas à disponibilidade de observações e à presença de valores iguais a zero em localidades que apresentavam registros positivos no período anterior. Dessa forma, os resultados desse ano foram preservados, mas interpretados com cautela.
+
+Como limitação metodológica, destaca
+
+# Referências
+
+TIDYTUESDAY. **TidyTuesday: Sustainable Energy for All**. 26 maio 2026. Disponível em: https://github.com/rfordatascience/tidytuesday. Acesso em: 29 nov. 2026.
+
+R CORE TEAM. **R: A language and environment for statistical computing**. Vienna: R Foundation for Statistical Computing. Disponível em: https://www.r-project.org/.
+
+WICKHAM, Hadley et al. **Welcome to the tidyverse**. *Journal of Open Source Software*, v. 4, n. 43, p. 1686, 2019. DOI: https://doi.org/10.21105/joss.01686.
+
+# Declaração de uso de inteligência artificial
+
+Foram utilizadas ferramentas de inteligência artificial generativa como apoio ao desenvolvimento do projeto, especialmente para esclarecimento de conceitos de programação em R, auxílio na organização do código, identificação de erros, estruturação do relatório e revisão textual.
+
+A seleção dos indicadores, a execução dos códigos, a inspeção dos resultados e a interpretação das análises foram realizadas e verificadas pelos integrantes do grupo. As ferramentas de inteligência artificial foram utilizadas como recurso auxiliar, não substituindo a análise crítica e a validação dos resultados pelos autores.
