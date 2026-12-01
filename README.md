@@ -9,5 +9,5 @@ Dados: TidyTuesday 2026, semana 21 — 26/05/2026.
 - Heitor Cardoso Fernandes (@heitorxr)
 - Rafael Gonçalves Gaspar (@rgoncalvesgaspar)
 - Julio César Souza Freitas (@juliofrs)
-- [Nome do integrante 4]
+- Arthur Henrique Pereira (@arthurhpe)
 - [Nome do integrante 5]
