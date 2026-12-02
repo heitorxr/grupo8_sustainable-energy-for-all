@@ -6,6 +6,7 @@ source("R/dado_analise.R")
 source("R/panorama_global.R")
 source("R/analise_regional.R")
 source("R/mapa_mundial.R")
+source("R/intensidade_energetica.R")
 
 
 
@@ -207,7 +208,8 @@ ui <- fluidPage(
       )
     ),
 
-    mapa_mundial_ui("mapa", sort(unique(dados_analise$yr)))
+    mapa_mundial_ui("mapa", sort(unique(dados_analise$yr))),
+    intensidade_ui("intensidade", dados_analise)
     
   )
 )
@@ -217,6 +219,7 @@ ui <- fluidPage(
 server <- function(input, output, session) {
 
   mapa_mundial_server("mapa", dados_analise)
+  intensidade_server("intensidade", dados_analise)
   
   # Filtrar os dados pelo período escolhido
   dados_filtrados <- reactive({
