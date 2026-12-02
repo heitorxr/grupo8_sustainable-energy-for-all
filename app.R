@@ -11,6 +11,8 @@ source("R/aproveitamento_capacidade.R")
 aproveitamento <- preparar_aproveitamento(resultado$paises)
 source("R/matriz_renovavel.R")
 source("R/correlacao_energia.R")
+source("R/composicao_fontes.R")
+dados_composicao <- preparar_composicao(resultado$paises)
 
 
 
@@ -216,7 +218,8 @@ ui <- fluidPage(
     intensidade_ui("intensidade", dados_analise),
     aproveitamento_ui("aproveitamento", aproveitamento),
     matriz_renovavel_ui("matriz", resultado$paises),
-    correlacao_energia_ui("correlacao", resultado$paises)
+    correlacao_energia_ui("correlacao", resultado$paises),
+    composicao_ui("composicao", dados_composicao)
     
   )
 )
@@ -230,6 +233,7 @@ server <- function(input, output, session) {
   aproveitamento_server("aproveitamento", aproveitamento)
   matriz_renovavel_server("matriz", resultado$paises)
   correlacao_energia_server("correlacao", resultado$paises)
+  composicao_server("composicao", dados_composicao)
   
   # Filtrar os dados pelo período escolhido
   dados_filtrados <- reactive({
