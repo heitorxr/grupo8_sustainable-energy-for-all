@@ -7,6 +7,8 @@ source("R/panorama_global.R")
 source("R/analise_regional.R")
 source("R/mapa_mundial.R")
 source("R/intensidade_energetica.R")
+source("R/aproveitamento_capacidade.R")
+aproveitamento <- preparar_aproveitamento(resultado$paises)
 
 
 
@@ -209,7 +211,8 @@ ui <- fluidPage(
     ),
 
     mapa_mundial_ui("mapa", sort(unique(dados_analise$yr))),
-    intensidade_ui("intensidade", dados_analise)
+    intensidade_ui("intensidade", dados_analise),
+    aproveitamento_ui("aproveitamento", aproveitamento)
     
   )
 )
@@ -220,6 +223,7 @@ server <- function(input, output, session) {
 
   mapa_mundial_server("mapa", dados_analise)
   intensidade_server("intensidade", dados_analise)
+  aproveitamento_server("aproveitamento", aproveitamento)
   
   # Filtrar os dados pelo período escolhido
   dados_filtrados <- reactive({
