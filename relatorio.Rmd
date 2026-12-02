@@ -236,8 +236,6 @@ Por fim, os resultados de 2010 apresentam alterações relevantes em algumas reg
 
 ## Composição das fontes renováveis
 
-A proposta e a implementação desta aba são de arthurhpe. O desenvolvimento do código e a execução dos testes contaram com a assistência do Codex.
-
 ```{r resumo-composicao, include=FALSE}
 anos_composicao <- distinct(composicao, country_code, yr, situacao)
 alemanha <- filter(composicao, country_code == "DEU", situacao == "Validada")
@@ -268,7 +266,7 @@ Na Alemanha, o HHI passou de `r fmt_hhi(first(comparacao_fontes$hhi))` em `r ext
 
 A análise dos indicadores de energia renovável entre 1990 e 2010 permitiu identificar diferenças importantes na evolução da geração, da capacidade instalada e do consumo de energia proveniente de fontes renováveis.
 
-No panorama global, observou-se crescimento da capacidade instalada média de energia renovável entre 1990 e 2009, acompanhado por pequenas reduções nas médias de participação renovável na geração de eletricidade e no consumo total de energia. Esses resultados demonstram que a expansão da infraestrutura de geração não implica necessariamente aumento proporcional da participação das fontes renováveis na matriz energética.
+No panorama global, observou-se crescimento da capacidade instalada média entre 1990 e 2009, acompanhado por pequenas reduções nas médias de participação renovável na geração de eletricidade e no consumo total de energia. Esses resultados demonstram que a expansão da infraestrutura de geração não implica necessariamente aumento proporcional da participação das fontes renováveis na matriz energética.
 
 A análise regional revelou trajetórias distintas. A Europa apresentou crescimento nos três indicadores entre 1990 e 2009, enquanto a Ásia se destacou pela expansão da capacidade instalada média. A África apresentou médias elevadas de participação renovável na geração de eletricidade e no consumo total, apesar dos valores relativamente baixos de capacidade instalada média. As Américas apresentaram redução em dois indicadores, enquanto a Oceania registrou uma queda expressiva na participação renovável no consumo de energia.
 
