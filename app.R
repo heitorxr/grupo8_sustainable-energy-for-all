@@ -6,6 +6,11 @@ source("R/dado_analise.R")
 source("R/panorama_global.R")
 source("R/analise_regional.R")
 source("R/mapa_mundial.R")
+source("R/intensidade_energetica.R")
+source("R/aproveitamento_capacidade.R")
+aproveitamento <- preparar_aproveitamento(resultado$paises)
+source("R/matriz_renovavel.R")
+source("R/correlacao_energia.R")
 source("R/composicao_fontes.R")
 dados_composicao <- preparar_composicao(resultado$paises)
 
@@ -210,6 +215,10 @@ ui <- fluidPage(
     ),
 
     mapa_mundial_ui("mapa", sort(unique(dados_analise$yr))),
+    intensidade_ui("intensidade", dados_analise),
+    aproveitamento_ui("aproveitamento", aproveitamento),
+    matriz_renovavel_ui("matriz", resultado$paises),
+    correlacao_energia_ui("correlacao", resultado$paises),
     composicao_ui("composicao", dados_composicao)
     
   )
@@ -220,6 +229,10 @@ ui <- fluidPage(
 server <- function(input, output, session) {
 
   mapa_mundial_server("mapa", dados_analise)
+  intensidade_server("intensidade", dados_analise)
+  aproveitamento_server("aproveitamento", aproveitamento)
+  matriz_renovavel_server("matriz", resultado$paises)
+  correlacao_energia_server("correlacao", resultado$paises)
   composicao_server("composicao", dados_composicao)
   
   # Filtrar os dados pelo período escolhido
