@@ -1,4 +1,6 @@
-gerar_relatorio_intensidade <- function(raiz_projeto = ".", arquivo_saida = "relatorio_intensidade.html") {
+gerar_relatorio_intensidade <- function(
+    raiz_projeto = ".",
+    arquivo_saida = file.path("relatorios", "relatorio_intensidade.html")) {
   suppressPackageStartupMessages(library(tidyverse))
   stopifnot(requireNamespace("htmltools", quietly = TRUE),
             requireNamespace("base64enc", quietly = TRUE))
@@ -72,6 +74,8 @@ gerar_relatorio_intensidade <- function(raiz_projeto = ".", arquivo_saida = "rel
       tags$div(class = "notas", tags$p("Fonte: Sustainable Energy for All, arquivo energy_cleaned.csv. Relatório preparado com apoio de inteligência artificial; cálculos e gráfico em R."))
     ))
   )
+  # Cria a pasta de destino se ela ainda não existir.
+  dir.create(dirname(arquivo_saida), recursive = TRUE, showWarnings = FALSE)
   htmltools::save_html(pagina, file = arquivo_saida)
 
   cat("OK: relatório HTML criado com texto aprovado, tabela e boxplot incorporado.\n")
