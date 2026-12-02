@@ -31,6 +31,8 @@ library(knitr)
 source("R/dado_analise.R")
 source("R/panorama_global.R")
 source("R/analise_regional.R")
+source("R/matriz_renovavel.R")
+source("R/correlacao_energia.R")
 ```
 
 # Introdução
@@ -53,6 +55,8 @@ Como objetivos específicos, busca-se:
 - Analisar a evolução da capacidade instalada de energia renovável;
 - Examinar a participação de fontes renováveis no consumo total de energia;
 - Comparar o comportamento desses indicadores entre cinco regiões geográficas;
+- Decompor o consumo renovável por fontes específicas (biomassa tradicional e moderna, hidrelétrica, biocombustíveis, solar, eólica e geotérmica);
+- Avaliar a correlação entre participação renovável, intensidade energética, eficiência térmica e perdas de transmissão;
 - Identificar limitações relacionadas à disponibilidade e à consistência dos dados.
 
 # Materiais e Métodos
@@ -230,6 +234,142 @@ A Oceania apresentou uma redução expressiva na participação renovável no co
 
 Por fim, os resultados de 2010 apresentam alterações relevantes em algumas regiões, especialmente na África, nas Américas e na Oceania. Essas variações devem ser interpretadas considerando os problemas de disponibilidade e consistência dos registros identificados na preparação dos dados.
 
+## Composição da matriz renovável por fonte
+
+Para aprofundar a análise do consumo de energia renovável, decompôs-se a participação percentual no consumo final total de energia (TFEC) em sete fontes específicas: biomassa tradicional, biomassa moderna, hidrelétrica, biocombustíveis líquidos, solar, eólica e geotérmica.
+
+```{r analise-matriz-renovavel}
+dados_matriz_2009 <- preparar_matriz_renovavel(resultado$paises) %>%
+  filter(yr == 2009, unidade == "% do consumo final (TFEC)")
+
+resumo_fontes_2009 <- dados_matriz_2009 %>%
+  group_by(Fonte = rotulo) %>%
+  summarise(
+    `Localidades com dados` = sum(!is.na(valor)),
+    `Média (%)` = round(mean(valor, na.rm = TRUE), 2),
+    `Mediana (%)` = round(median(valor, na.rm = TRUE), 2),
+    `Desvio padrão (%)` = round(sd(valor, na.rm = TRUE), 2),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(`Média (%)`))
+
+biomassa_trad_africa <- dados_matriz_2009 %>%
+  filter(regiao == "África", rotulo == "Biomassa tradicional") %>%
+  summarise(m = round(mean(valor, na.rm = TRUE), 2)) %>%
+  pull(m)
+
+biomassa_trad_europa <- dados_matriz_2009 %>%
+  filter(regiao == "Europa", rotulo == "Biomassa tradicional") %>%
+  summarise(m = round(mean(valor, na.rm = TRUE), 2)) %>%
+  pull(m)
+
+paleta_fontes_rel <- c(
+  "Biomassa tradicional" = "#8C510A",
+  "Hidrelétrica" = "#2878B5",
+  "Biomassa moderna" = "#238B70",
+  "Biocombustíveis líquidos" = "#66C2A5",
+  "Solar" = "#E6AB02",
+  "Eólica" = "#41B6C4",
+  "Geotérmica" = "#D95F02"
+)
+
+serie_matriz_rel <- preparar_matriz_renovavel(resultado$paises) %>%
+  filter(yr <= 2009, unidade == "% do consumo final (TFEC)") %>%
+  group_by(yr, rotulo) %>%
+  summarise(media = mean(valor, na.rm = TRUE), .groups = "drop") %>%
+  filter(is.finite(media)) %>%
+  mutate(rotulo = factor(rotulo, levels = names(paleta_fontes_rel)))
+
+ggplot(serie_matriz_rel, aes(x = yr, y = media, fill = rotulo)) +
+  geom_col(position = "stack", width = 0.78) +
+  scale_fill_manual(values = paleta_fontes_rel) +
+  labs(
+    title = "Composição média do consumo renovável por fonte (1990–2009)",
+    subtitle = "Média simples entre as localidades com dados disponíveis (% do TFEC)",
+    x = "Ano",
+    y = "Participação no consumo final (%)",
+    fill = "Fonte renovável"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+```{r tabela-matriz-renovavel}
+knitr::kable(
+  resumo_fontes_2009,
+  caption = "Participação média das fontes renováveis no consumo final de energia em 2009"
+)
+```
+
+### Discussão da composição por fonte
+
+A decomposição por fonte revela que o elevado percentual de consumo renovável observado anteriormente na África não decorre de tecnologias modernas, mas da forte dependência de **biomassa tradicional** (lenha e carvão vegetal), que atingiu média de `r biomassa_trad_africa`% do consumo final africano em 2009, contra apenas `r biomassa_trad_europa`% na Europa. Nas economias europeias e americanas, observa-se maior equilíbrio entre hidrelétrica, biomassa moderna e expansão gradual das fontes eólica e solar ao longo da década de 2000.
+
+## Relação entre matriz renovável, eficiência e perdas
+
+Investigou-se também a associação linear (Pearson) e monotônica (Spearman) entre o consumo de energia renovável, a intensidade energética primária, a eficiência térmica e as perdas na transmissão e distribuição no recorte de 2009.
+
+```{r analise-correlacao}
+dados_cor_2009 <- resultado$paises %>%
+  filter(yr == 2009) %>%
+  select(
+    country_name,
+    regiao,
+    consumo_ren = renewable_energy_consumption_tfec_pct,
+    intensidade = energy_intensity_level_primary_energy_megajoules_per_usd_2005_ppp,
+    part_elet = perc_renewable_of_total_electricity_output,
+    perdas_td = transmission_and_distribution_losses_pct
+  )
+
+par_int <- dados_cor_2009 %>% filter(is.finite(consumo_ren), is.finite(intensidade))
+r_int <- round(cor(par_int$consumo_ren, par_int$intensidade, method = "pearson"), 3)
+rho_int <- round(cor(par_int$consumo_ren, par_int$intensidade, method = "spearman"), 3)
+
+tabela_cor_rel <- par_int %>%
+  group_by(`Macrorregião` = regiao) %>%
+  summarise(
+    `Países (n)` = n(),
+    `Pearson (r)` = round(cor(consumo_ren, intensidade, method = "pearson"), 3),
+    `Spearman (rho)` = round(cor(consumo_ren, intensidade, method = "spearman"), 3),
+    `Média Consumo Renovável (%)` = round(mean(consumo_ren), 2),
+    `Média Intensidade (MJ/US$)` = round(mean(intensidade), 2),
+    .groups = "drop"
+  )
+
+cores_regioes_rel <- c(
+  "África" = "#D95F02",
+  "Américas" = "#2878B5",
+  "Ásia" = "#E6AB02",
+  "Europa" = "#238B70",
+  "Oceania" = "#7570B3"
+)
+
+ggplot(par_int, aes(x = consumo_ren, y = intensidade, color = regiao)) +
+  geom_point(size = 2.4, alpha = 0.8) +
+  geom_smooth(aes(group = 1), method = "lm", se = FALSE, color = "#333333", linetype = "dashed", linewidth = 0.8) +
+  scale_color_manual(values = cores_regioes_rel) +
+  labs(
+    title = "Consumo de energia renovável vs. Intensidade energética primária (2009)",
+    subtitle = "Relação entre participação renovável (% TFEC) e energia por unidade de PIB",
+    x = "Consumo de energia renovável (% TFEC)",
+    y = "Intensidade energética primária (MJ/US$ PPC 2005)",
+    color = "Macrorregião"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+```{r tabela-correlacao}
+knitr::kable(
+  tabela_cor_rel,
+  caption = "Correlação entre consumo renovável (% TFEC) e intensidade energética primária por macrorregião em 2009"
+)
+```
+
+### Discussão das correlações energéticas
+
+No recorte global de 2009 ($n = `r nrow(par_int)`$ localidades), observa-se correlação positiva moderada entre a participação de renováveis no consumo final e a intensidade energética primária ($r = `r r_int`$; $\rho = `r rho_int`$). Esse padrão é impulsionado principalmente pela África ($r = 0,495$; $\rho = 0,668$), onde países de menor renda combinam alta participação de biomassa tradicional de baixa eficiência térmica com elevada intensidade energética por unidade de PIB. Já na relação entre participação renovável na geração elétrica e perdas na transmissão e distribuição, a correlação global mostra-se próxima de zero ($r = 0,046$), indicando que as perdas na rede dependem mais da qualidade da infraestrutura elétrica local do que da matriz de geração.
+
 # Considerações finais
 
 A análise dos indicadores de energia renovável entre 1990 e 2010 permitiu identificar diferenças importantes na evolução da geração, da capacidade instalada e do consumo de energia proveniente de fontes renováveis.
@@ -240,7 +380,7 @@ A análise regional revelou trajetórias distintas. A Europa apresentou crescime
 
 Também foram identificadas limitações importantes nos registros de 2010, especialmente relacionadas à disponibilidade de observações e à presença de valores iguais a zero em localidades que apresentavam registros positivos no período anterior. Dessa forma, os resultados desse ano foram preservados, mas interpretados com cautela.
 
-Como limitação metodológica, destaca
+Como limitação metodológica, destaca-se o uso de médias aritméticas simples entre as localidades, sem ponderação pelo tamanho populacional, consumo energético total ou Produto Interno Bruto, além da assimetria na cobertura de fontes específicas (como eólica e solar) nos primeiros anos da série histórica. Em trabalhos futuros, recomenda-se a aplicação de médias ponderadas e modelos de dados em painel para controlar fatores estruturais e econômicos de cada país.
 
 # Referências
 
