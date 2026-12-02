@@ -1,0 +1,61 @@
+---
+title: "Aproveitamento da capacidade elétrica renovável"
+lang: pt-BR
+output: html_document
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+knitr::opts_chunk$set(echo = FALSE, fig.width = 8, fig.height = 4)
+source("R/agrupar_regioes.R")
+source("R/aproveitamento_capacidade.R")
+paises <- agrupar_regioes(read_csv("dados/brutos/energy_cleaned.csv", show_col_types = FALSE))$paises
+dados <- preparar_aproveitamento(paises)
+brasil <- filter(dados, country_code == "BRA", between(yr, 1990, 2009))
+validos <- filter(dados, is.finite(comparavel))
+fmt <- function(x) formatC(x, digits = 2, format = "f", decimal.mark = ",")
+```
+
+## Pergunta e método
+
+Quanto da geração anual teoricamente possível foi registrado em cada localidade?
+Calculamos o fator aparente dividindo a geração elétrica renovável anual (GWh)
+pelo produto da capacidade renovável instalada (GW) pelas horas do ano e
+multiplicando por 100. Consideramos 8.760 horas em anos comuns e 8.784 em
+bissextos. O denominador supõe que toda a capacidade observada esteve disponível
+desde janeiro. Uma usina inaugurada em dezembro, por exemplo, pode contribuir
+para a capacidade anual tendo operado por apenas um mês.
+
+A comparação utiliza países e territórios com geração e capacidade positivas
+e fator de até 100%. A referência regional é a mediana anual dessas localidades,
+com peso igual para cada uma. Valores ausentes, zeros registrados e fatores
+acima de 100% podem ser consultados na tabela da aba. Um zero de geração
+com capacidade positiva produz fator publicado na tabela de 0%.
+
+## Resultados
+
+Dos `r nrow(dados)` registros de localidade e ano, `r nrow(validos)` foram
+comparáveis, abrangendo `r n_distinct(validos$country_code)` localidades.
+No Brasil, o fator passou de `r fmt(first(brasil$fator))`% em 1990 para
+`r fmt(last(brasil$fator))`% em 2009, uma variação de
+`r fmt(last(brasil$fator) - first(brasil$fator))` pontos percentuais.
+
+```{r figura, fig.cap="Fator aparente do Brasil e mediana anual das Américas, 1990–2009."}
+grafico_aproveitamento(brasil, TRUE)
+```
+
+```{r tabela}
+brasil %>% filter(yr %in% c(1990, 2000, 2009)) %>%
+  select(Ano = yr, `Geração (GWh)` = geracao, `Capacidade (GW)` = capacidade,
+         `Brasil (%)` = fator, `Mediana das Américas (%)` = mediana,
+         `Localidades comparáveis` = localidades) %>%
+  knitr::kable(digits = 2, caption = "Geração, capacidade e cobertura em anos selecionados.")
+```
+
+O aumento entre os anos extremos indica maior geração anual por unidade de
+capacidade registrada no Brasil. A base não discrimina quanto dessa variação
+decorre das datas de entrada das usinas, da disponibilidade dos recursos ou de
+mudanças na composição das tecnologias. A cobertura regional também varia ao
+longo do período, como mostra a contagem de localidades na tabela.
+
+Fonte: [Sustainable Energy for All, TidyTuesday, semana 21 de 2026](https://github.com/rfordatascience/tidytuesday/tree/main/data/2026/2026-05-26).
