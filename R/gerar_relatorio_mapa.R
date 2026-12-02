@@ -1,4 +1,5 @@
-gerar_relatorio_mapa <- function(arquivo_saida = "relatorio_mapa.html") {
+gerar_relatorio_mapa <- function(
+    arquivo_saida = file.path("relatorios", "relatorio_mapa.html")) {
   suppressPackageStartupMessages(library(tidyverse))
   library(htmltools)
   source("R/agrupar_regioes.R", local = TRUE)
@@ -87,6 +88,8 @@ gerar_relatorio_mapa <- function(arquivo_saida = "relatorio_mapa.html") {
       )
     ))
   )
+  # Cria a pasta de destino se ela ainda não existir.
+  dir.create(dirname(arquivo_saida), recursive = TRUE, showWarnings = FALSE)
   save_html(pagina, file = arquivo_saida)
   cat("OK: relatório HTML criado com tabela e mapa incorporado.\n")
 }
