@@ -31,6 +31,8 @@ library(knitr)
 source("R/dado_analise.R")
 source("R/panorama_global.R")
 source("R/analise_regional.R")
+source("R/composicao_fontes.R")
+composicao <- preparar_composicao(resultado$paises)
 ```
 
 # Introdução
@@ -97,6 +99,8 @@ Na análise regional, os mesmos procedimentos foram aplicados separadamente para
 As médias calculadas são médias aritméticas simples entre as localidades, sem ponderação pela população, pelo consumo energético ou pela capacidade de geração de cada uma. Portanto, os resultados representam o comportamento médio das localidades observadas, e não necessariamente o total ou a média ponderada de cada região.
 
 ## Limitações dos dados
+
+Para avaliar a concentração do consumo renovável, adotou-se a decomposição por dez tecnologias do *Global Tracking Framework*. A biomassa sólida de uso tradicional e a de uso moderno constituem categorias distintas dos biocombustíveis líquidos e do biogás nessa classificação histórica (Banco Mundial e AIE, 2015). Para cada localidade e ano, exigiram-se dez valores observados não negativos, soma positiva e total renovável positivo. A diferença admissível entre a soma e o total publicado foi o maior valor entre 0,01 TJ e um milionésimo do total. Após essa conferência, dividiu-se o consumo de cada fonte pela soma das dez parcelas para absorver diferenças de arredondamento. Calculou-se o índice de concentração de Herfindahl–Hirschman como $HHI=\sum_{i=1}^{10}p_i^2$. Com dez participações iguais o índice vale 0,1 e com uma única fonte responsável por todo o consumo vale 1.
 
 Durante a exploração da base, foram identificadas possíveis inconsistências nos registros referentes ao ano de 2010, incluindo aumento expressivo da quantidade de localidades com valores iguais a zero em determinados indicadores e redução da disponibilidade de observações.
 
@@ -230,7 +234,37 @@ A Oceania apresentou uma redução expressiva na participação renovável no co
 
 Por fim, os resultados de 2010 apresentam alterações relevantes em algumas regiões, especialmente na África, nas Américas e na Oceania. Essas variações devem ser interpretadas considerando os problemas de disponibilidade e consistência dos registros identificados na preparação dos dados.
 
+## Composição das fontes renováveis
+
+A proposta e a implementação desta aba são de arthurhpe. O desenvolvimento do código e a execução dos testes contaram com a assistência do Codex.
+
+```{r resumo-composicao, include=FALSE}
+anos_composicao <- distinct(composicao, country_code, yr, situacao)
+alemanha <- filter(composicao, country_code == "DEU", situacao == "Validada")
+extremos <- range(alemanha$yr)
+comparacao_fontes <- alemanha %>%
+  filter(yr %in% extremos) %>% arrange(yr, desc(participacao)) %>%
+  group_by(yr) %>% slice_max(participacao, n = 1, with_ties = TRUE) %>% ungroup()
+fmt_hhi <- function(x) formatC(x, format = "f", digits = 3, decimal.mark = ",")
+```
+
+Dos `r nrow(anos_composicao)` registros de localidade e ano, `r sum(anos_composicao$situacao == "Validada")` permitiram reconstruir a matriz completa. A análise temporal tomou a Alemanha como exemplo por sua cobertura contínua. Os anos incompletos das demais localidades limitam a generalização desse resultado.
+
+```{r figura-composicao, fig.cap="Participação das dez fontes no consumo renovável da Alemanha."}
+grafico_composicao(alemanha, "participacao", extremos)
+```
+
+```{r tabela-composicao}
+comparacao_fontes %>%
+  transmute(Ano = yr, `Fonte predominante` = as.character(fonte),
+            `Participação (%)` = round(participacao, 1), HHI = fmt_hhi(hhi)) %>%
+  knitr::kable(caption = "Fonte predominante e concentração da matriz alemã nos anos extremos.")
+```
+
+Na Alemanha, o HHI passou de `r fmt_hhi(first(comparacao_fontes$hhi))` em `r extremos[1]` para `r fmt_hhi(last(comparacao_fontes$hhi))` em `r extremos[2]`. Essa trajetória indica `r if (last(comparacao_fontes$hhi) < first(comparacao_fontes$hhi)) "menor concentração entre as fontes" else "maior concentração entre as fontes"` ao final do período. O índice descreve a distribuição interna do consumo renovável. Para identificar quais fontes explicam a mudança, é necessário observar também as participações individuais representadas na figura.
+
 # Considerações finais
+
 
 A análise dos indicadores de energia renovável entre 1990 e 2010 permitiu identificar diferenças importantes na evolução da geração, da capacidade instalada e do consumo de energia proveniente de fontes renováveis.
 
@@ -243,6 +277,8 @@ Também foram identificadas limitações importantes nos registros de 2010, espe
 Como limitação metodológica, destaca
 
 # Referências
+
+BANCO MUNDIAL; AGÊNCIA INTERNACIONAL DE ENERGIA. *Progress Toward Sustainable Energy: Global Tracking Framework 2015*. Washington, DC, 2015. [Capítulo sobre energia renovável](https://www.esmap.org/sites/default/files/esmap-files/gtf-2105-full-report.pdf).
 
 TIDYTUESDAY. **TidyTuesday: Sustainable Energy for All**. 26 maio 2026. Disponível em: https://github.com/rfordatascience/tidytuesday. Acesso em: 29 nov. 2026.
 

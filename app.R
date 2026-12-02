@@ -6,6 +6,8 @@ source("R/dado_analise.R")
 source("R/panorama_global.R")
 source("R/analise_regional.R")
 source("R/mapa_mundial.R")
+source("R/composicao_fontes.R")
+dados_composicao <- preparar_composicao(resultado$paises)
 
 
 
@@ -207,7 +209,8 @@ ui <- fluidPage(
       )
     ),
 
-    mapa_mundial_ui("mapa", sort(unique(dados_analise$yr)))
+    mapa_mundial_ui("mapa", sort(unique(dados_analise$yr))),
+    composicao_ui("composicao", dados_composicao)
     
   )
 )
@@ -217,6 +220,7 @@ ui <- fluidPage(
 server <- function(input, output, session) {
 
   mapa_mundial_server("mapa", dados_analise)
+  composicao_server("composicao", dados_composicao)
   
   # Filtrar os dados pelo período escolhido
   dados_filtrados <- reactive({
