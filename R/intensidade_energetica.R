@@ -66,8 +66,8 @@ intensidade_ui <- function(id, dados) {
         shiny::hr(),
         shiny::h3("Resumo por macrorregião"),
         DT::DTOutput(ns("tabela")),
-        shiny::p("A intensidade também depende da estrutura econômica e não deve ser interpretada isoladamente como eficiência."),
-        shiny::tags$small("Fonte: Sustainable Energy for All. Unidade da base: MJ/US$ (PPC de 2005). Implementação com apoio de IA.")
+        shiny::p("A intensidade também depende da estrutura econômica."),
+        shiny::tags$small("Fonte: Sustainable Energy for All. Unidade da base: MJ/US$ (PPC de 2005).")
       )
     )
   )
