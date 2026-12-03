@@ -237,9 +237,29 @@ urbano_industria_server <- function(id, dados_analise) {
         shiny::need(nrow(atual) > 0 && tem_dado, "Sem valores disponíveis para esta seleção.")
       )
       
-      plotly::ggplotly(desenhar_urbano_industria(res), tooltip = "text") %>%
+      # Cada indicador usa seus valores originais e um eixo com a unidade correspondente.
+      plotly::plot_ly(res, x = ~as.character(yr)) %>%
+        plotly::add_bars(
+          y = ~media_capacidade_renovavel, yaxis = "y", offsetgroup = "capacidade",
+          name = "Capacidade renovável instalada (GW)", marker = list(color = "#1F618D"),
+          text = ~paste0("Ano: ", yr, "<br>Média da capacidade renovável (GW): ",
+                         formatC(media_capacidade_renovavel, format = "f", digits = 2, decimal.mark = ",")),
+          hoverinfo = "text", textposition = "none"
+        ) %>%
+        plotly::add_bars(
+          y = ~media_intensidade_industrial, yaxis = "y2", offsetgroup = "intensidade",
+          name = "Intensidade energética industrial (MJ/US$)", marker = list(color = "#C0392B"),
+          text = ~paste0("Ano: ", yr, "<br>Média da intensidade industrial (MJ/US$): ",
+                         formatC(media_intensidade_industrial, format = "f", digits = 2, decimal.mark = ",")),
+          hoverinfo = "text", textposition = "none"
+        ) %>%
         plotly::layout(
-          margin = list(b = 95),
+          barmode = "group",
+          xaxis = list(title = "Ano", type = "category"),
+          yaxis = list(title = "Média da capacidade renovável (GW)", rangemode = "tozero"),
+          yaxis2 = list(title = "Média da intensidade industrial (MJ/US$)",
+                        overlaying = "y", side = "right", rangemode = "tozero", showgrid = FALSE),
+          margin = list(b = 95, l = 65, r = 85),
           legend = list(orientation = "h", x = 0.5, xanchor = "center", y = -0.32)
         ) %>%
         plotly::config(
@@ -252,7 +272,7 @@ urbano_industria_server <- function(id, dados_analise) {
     
     output$cobertura <- shiny::renderText({
       atual <- recorte()
-      if (length(input$regioes) == 0) return("Selecione pelo menos uma macrorregião.")
+      if (length(input$regiao) == 0) return("Selecione pelo menos uma macrorregião.")
       disp_cap <- sum(is.finite(atual$capacidade_renovavel))
       disp_ind <- sum(is.finite(atual$intensidade_industrial))
       paste0(

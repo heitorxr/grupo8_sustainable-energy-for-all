@@ -32,10 +32,12 @@ preparar_composicao <- function(paises) {
   paises %>%
     select(country_name, country_code, yr, all_of(fontes_tj)) %>%
     mutate(situacao = situacao, observadas = observadas,
-           denominador = denominador, hhi = rowSums((valores / denominador)^2)) %>%
+           total_renovavel = total, hhi = rowSums((valores / denominador)^2)) %>%
     pivot_longer(all_of(names(fontes_tj)), names_to = "fonte", values_to = "tj") %>%
     mutate(fonte = factor(fonte, levels = names(fontes_tj)),
-           participacao = 100 * tj / denominador)
+           participacao = if_else(is.finite(tj) & tj >= 0 &
+                                    is.finite(total_renovavel) & total_renovavel > 0,
+                                  100 * tj / total_renovavel, NA_real_))
 }
 
 grafico_composicao <- function(dados, unidade, periodo) {
@@ -58,15 +60,13 @@ grafico_composicao <- function(dados, unidade, periodo) {
 
 composicao_ui <- function(id, dados) {
   ns <- shiny::NS(id)
-  localidades <- distinct(dados, country_code, country_name) %>% arrange(country_name)
   anos <- range(dados$yr)
   tabPanel("Composição das fontes",
     h2("Composição das fontes renováveis"),
     p("Quais fontes predominam no consumo renovável da localidade e como essa composição muda ao longo do tempo?"),
     sidebarLayout(
       sidebarPanel(
-        selectInput(ns("local"), "Localidade", setNames(localidades$country_code, localidades$country_name),
-                    selected = "DEU"),
+        selectInput(ns("local"), "Localidade", choices = character(0)),
         sliderInput(ns("periodo"), "Período", min = anos[1], max = anos[2], value = anos, step = 1, sep = ""),
         checkboxGroupInput(ns("fontes"), "Fontes visíveis", names(fontes_tj), selected = names(fontes_tj)),
         radioButtons(ns("unidade"), "Unidade do gráfico",
@@ -86,7 +86,25 @@ composicao_ui <- function(id, dados) {
 
 composicao_server <- function(id, dados) {
   moduleServer(id, function(input, output, session) {
+    # A elegibilidade usa toda a série, independentemente do período e das fontes visíveis.
+    localidades <- reactive({
+      unidade <- req(input$unidade)
+      dados %>%
+        filter(is.finite(.data[[unidade]]), .data[[unidade]] >= 0) %>%
+        distinct(country_code, country_name) %>%
+        arrange(country_name)
+    })
+    observeEvent(input$unidade, {
+      opcoes <- localidades()
+      codigos <- opcoes$country_code
+      atual <- input$local
+      preferencia <- if (isTruthy(atual)) atual else "DEU"
+      selecao <- if (preferencia %in% codigos) preferencia else head(codigos, 1)
+      updateSelectInput(session, "local", choices = setNames(codigos, opcoes$country_name),
+                        selected = selecao)
+    })
     recorte <- reactive({
+      validate(need(nrow(localidades()) > 0, "Nenhuma localidade com dados para esta unidade."))
       req(input$local, input$periodo)
       dados %>% filter(country_code == input$local, between(yr, input$periodo[1], input$periodo[2]))
     })
@@ -98,8 +116,9 @@ composicao_server <- function(id, dados) {
         mutate(variacao = participacao - inicial) %>% arrange(yr, fonte)
     })
     output$cobertura <- renderText({
-      sprintf("%d de %d anos com composição validada. As barras em TJ somam os valores disponíveis das fontes visíveis.",
-              n_distinct(validos()$yr), n_distinct(recorte()$yr))
+      legenda <- if (input$unidade == "tj") "As barras somam o consumo observado das fontes visíveis." else
+        "Cada parcela é o consumo observado da fonte dividido pelo total renovável publicado para aquele ano. Fontes sem dados ficam em branco."
+      sprintf("%s HHI disponível em %d de %d anos.", legenda, n_distinct(validos()$yr), n_distinct(recorte()$yr))
     })
     output$resumo <- renderText({
       v <- validos()

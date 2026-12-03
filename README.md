@@ -41,5 +41,6 @@ Os relatórios HTML já compilados estão na pasta `relatorios/`. Após baixar o
 - **Mapa mundial:** [`relatorios/relatorio_mapa.html`](relatorios/relatorio_mapa.html)
 - **Intensidade energética:** [`relatorios/relatorio_intensidade.html`](relatorios/relatorio_intensidade.html)
 - **Aproveitamento da capacidade:** [`relatorios/relatorio_aproveitamento.html`](relatorios/relatorio_aproveitamento.html)
+- **Energia setorial (agricultura e indústria):** [`relatorios/relatorio_energiasetorial.html`](relatorios/relatorio_energiasetorial.html)
 
 As fontes `.Rmd` permanecem na raiz e os geradores em `R/`. Para recompilar os Rmd nessa pasta, informe `output_dir = "relatorios"` ao `rmarkdown::render()`.
