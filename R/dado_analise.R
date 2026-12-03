@@ -1,5 +1,3 @@
-
-
 # PROJETO: Sustainable Energy for All
 # Arquivo: dados_analise.R
 # Objetivo: preparar indicadores para o Shiny
@@ -26,7 +24,11 @@ dados_analise <- resultado$paises %>%
     perc_renewable_of_total_electricity_output,
     renewable_energy_installed_capacity_gigawatts,
     renewable_energy_consumption_tfec_pct,
-    energy_intensity_level_primary_energy_megajoules_per_usd_2005_ppp
+    energy_intensity_level_primary_energy_megajoules_per_usd_2005_ppp,
+    access_electricity_rural_pop_pct,
+    energy_intensity_agricultural_sector_megajoules_per_usd_2005,
+    access_electricity_urban_pop_pct,
+    energy_intensity_industrial_sector_megajoules_per_usd_2005
   )
 
 # Conferir a estrutura
@@ -160,7 +162,11 @@ indicadores_diagnostico <- c(
   "perc_renewable_of_total_electricity_output",
   "renewable_energy_installed_capacity_gigawatts",
   "renewable_energy_consumption_tfec_pct",
-  "energy_intensity_level_primary_energy_megajoules_per_usd_2005_ppp"
+  "energy_intensity_level_primary_energy_megajoules_per_usd_2005_ppp",
+  "access_electricity_rural_pop_pct",
+  "energy_intensity_agricultural_sector_megajoules_per_usd_2005",
+  "access_electricity_urban_pop_pct",
+  "energy_intensity_industrial_sector_megajoules_per_usd_2005"
 )
 
 diagnostico_indicadores <- dados_analise %>%
@@ -515,5 +521,3 @@ diagnostico_indicadores_2010 <- resultado$paises %>%
       na.rm = TRUE
     )
   )
-
-#print(diagnostico_indicadores_2010)

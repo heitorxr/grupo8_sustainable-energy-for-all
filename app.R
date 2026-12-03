@@ -13,7 +13,8 @@ source("R/matriz_renovavel.R")
 source("R/correlacao_energia.R")
 source("R/composicao_fontes.R")
 dados_composicao <- preparar_composicao(resultado$paises)
-
+source("R/rural_agricultura.R")
+source("R/urbano_industria.R")
 
 
 ui <- fluidPage(
@@ -219,7 +220,9 @@ ui <- fluidPage(
     aproveitamento_ui("aproveitamento", aproveitamento),
     matriz_renovavel_ui("matriz", resultado$paises),
     correlacao_energia_ui("correlacao", resultado$paises),
-    composicao_ui("composicao", dados_composicao)
+    composicao_ui("composicao", dados_composicao),
+    rural_agricultura_ui("rural_agro", dados_analise),
+    urbano_industria_ui("urbano_ind", dados_analise)
     
   )
 )
@@ -234,6 +237,8 @@ server <- function(input, output, session) {
   matriz_renovavel_server("matriz", resultado$paises)
   correlacao_energia_server("correlacao", resultado$paises)
   composicao_server("composicao", dados_composicao)
+  rural_agricultura_server("rural_agro", dados_analise)
+  urbano_industria_server("urbano_ind", dados_analise)
   
   # Filtrar os dados pelo período escolhido
   dados_filtrados <- reactive({

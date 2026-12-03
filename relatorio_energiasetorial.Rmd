@@ -1,0 +1,99 @@
+---
+title: "Capacidade elétrica renovável e intensidade energética setorial (agricultura e indústria)"
+author: "Kaue Klingelfus Badia"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+knitr::opts_chunk$set(
+	echo = FALSE,
+	fig.height = 4.2,
+	fig.width = 8,
+	message = FALSE,
+	warning = FALSE
+)
+source("R/agrupar_regioes.R")
+source("R/rural_agricultura.R")
+source("R/urbano_industria.R")
+
+paises <- agrupar_regioes(
+  read_csv("dados/brutos/energy_cleaned.csv", show_col_types = FALSE)
+)$paises
+
+dados_rural <- preparar_rural_agricultura(paises)
+resumo_rural <- resumir_rural_agricultura(dados_rural)
+marcos_rural <- resumir_marcos_1990_2000_2010(dados_rural)
+
+dados_urbano <- preparar_urbano_industria(paises)
+resumo_urbano <- resumir_urbano_industria(dados_urbano)
+marcos_urbano <- resumir_marcos_1990_2000_2010_ui(dados_urbano)
+
+fmt <- function(x) formatC(x, digits = 2, format = "f", decimal.mark = ",", big.mark = ".")
+
+cap_1990 <- marcos_rural$media_capacidade_renovavel[marcos_rural$yr == "1990"]
+cap_2010 <- marcos_rural$media_capacidade_renovavel[marcos_rural$yr == "2010"]
+
+agro_1990 <- marcos_rural$media_intensidade_agricola[marcos_rural$yr == "1990"]
+agro_2010 <- marcos_rural$media_intensidade_agricola[marcos_rural$yr == "2010"]
+
+ind_1990 <- marcos_urbano$media_intensidade_industrial[marcos_urbano$yr == "1990"]
+ind_2010 <- marcos_urbano$media_intensidade_industrial[marcos_urbano$yr == "2010"]
+```
+
+## Questionamento
+
+Como a expansão da capacidade elétrica renovável instalada se comporta em paralelo à evolução da razão energética nos setores agrícola e industrial ao longo dos anos?
+Para responder à questão, calculamos, para cada ano, a média simples dos valores registrados nas diferentes localidades, considerando apenas os dados disponíveis e sem atribuir valor zero às informações ausentes. Como a capacidade de energia renovável é expressa em gigawatts (GW), enquanto as intensidades setoriais são medidas em megajoules por dólar de 2005 (MJ/US$ 2005), utilizamos um fator de escala visual no eixo secundário dos gráficos de barras, permitindo a comparação das tendências sem alterar os valores originais apresentados nas tabelas. Além disso, realizamos uma análise comparativa dos anos de 1990, 2000 e 2010, considerando também os percentuais da população com acesso à eletricidade nas áreas rurais e urbanas.
+
+## Capacidade renovável do setor agrícola
+
+Dos `r nrow(dados_rural)` registros de localidade e ano avaliados, `r sum(is.finite(dados_rural$capacidade_renovavel))` possuem registros válidos de capacidade renovável instalada e `r sum(is.finite(dados_rural$intensidade_agricola))` informam a razão energética no setor agrícola. Entre 1990 e 2010, a média global de capacidade renovável instalada passou de `r fmt(cap_1990)` GW para `r fmt(cap_2010)` GW, enquanto a intensidade energética agrícola média variou de `r fmt(agro_1990)` para `r fmt(agro_2010)` MJ/US$.
+
+```{r}
+desenhar_rural_agricultura(resumo_rural)
+```
+
+```{r}
+marcos_rural %>%
+  transmute(
+    Ano = as.character(yr),
+    `Capacidade renovável média (GW)` = media_capacidade_renovavel,
+    `Intensidade agrícola média (MJ/US$ 2005)` = media_intensidade_agricola,
+    `Acesso rural à eletricidade (%)` = media_acesso_rural
+  ) %>%
+  knitr::kable(
+    digits = 2,
+    format.args = list(decimal.mark = ",", big.mark = "."),
+    caption = "Médias de capacidade renovável, intensidade agrícola e acesso rural à eletricidade em 1990, 2000 e 2010."
+  )
+```
+
+## Capacidade renovável do setor industrial
+
+No recorte voltado ao setor industrial e ao meio urbano, `r sum(is.finite(dados_urbano$intensidade_industrial))` registros apresentam os dados da razão energética industrial e `r sum(is.finite(dados_urbano$acesso_urbano))` informam o acesso urbano à eletricidade. Entre os marcos de 1990 e 2010, o custo energético industrial médio passou de `r fmt(ind_1990)` para `r fmt(ind_2010)` MJ/US$, acompanhando o avanço da capacidade renovável instalada no período.
+
+```{r}
+desenhar_urbano_industria(resumo_urbano)
+```
+
+```{r}
+marcos_urbano %>%
+  transmute(
+    Ano = as.character(yr),
+    `Capacidade renovável média (GW)` = media_capacidade_renovavel,
+    `Intensidade industrial média (MJ/US$ 2005)` = media_intensidade_industrial,
+    `Acesso urbano à eletricidade (%)` = media_acesso_urbano
+  ) %>%
+  knitr::kable(
+    digits = 2,
+    format.args = list(decimal.mark = ",", big.mark = "."),
+    caption = "Médias de capacidade renovável, intensidade industrial e acesso urbano à eletricidade em 1990, 2000 e 2010."
+  )
+```
+
+## Respostas
+
+A comparação entre os dois setores evidencia dinâmicas distintas na relação entre energia e produto: enquanto a capacidade renovável instalada apresenta trajetória consistente de crescimento ao longo das décadas, a intensidade energética industrial tende a declinar com ganhos de eficiência e mudanças estruturais, ao passo que a intensidade agrícola reflete variações ligadas à mecanização e ao perfil produtivo de cada região. O Custo elétrico para produzir algo vem caindo ao mesmo tempo que as fontes renováveis de energia ganham espaço, levar esta energia para a população traz benefícios para toda a população, incluindo empresas. Vale observar que a disponibilidade de registros sofre variação em 2010, o que recomenda cautela na interpretação pontual desse ano.
+
+Fonte: [Sustainable Energy for All, TidyTuesday, semana 21 de 2026](https://github.com/rfordatascience/tidytuesday/tree/main/data/2026/2026-05-26).
