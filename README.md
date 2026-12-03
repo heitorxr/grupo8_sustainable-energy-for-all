@@ -4,6 +4,8 @@ Trabalho final de análise de dados em R e aplicativo Shiny.
 
 Dados: TidyTuesday 2026, semana 21 — 26/05/2026.
 
+Link do Vídeo(disponibilizado no UFPR virtual): https://drive.google.com/drive/folders/1S6bHiEUagxyKooi0futOqZtavgQJRK4k?usp=drive_link 
+
 ## Integrantes
 
 - Heitor Cardoso Fernandes (@heitorxr)
